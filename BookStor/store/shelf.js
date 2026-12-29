@@ -11,7 +11,7 @@ window.shelfHTML = function (s, items) {
         ${b.authors ? `<p class="by">${esc(b.authors)}</p>` : ""}
         ${b.price ? `<p class="price">${esc(b.price)}</p>` : ""}
         <p class="tease">${esc(b.teaser)}</p>
-        <p class="has">${esc(has.length ? has.join(", ") : b.kind + ", free to read")}</p></a></li>`;
+        <p class="has">${esc(has.length ? has.join(", ") : b.kind + ", free to read")}${b.shelf === "books" && !b.amazon && !b.direct ? ", not on sale yet" : ""}</p></a></li>`;
     }).join("")}</ul></section>`;
 };
 window.wireShelves = function () {

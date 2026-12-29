@@ -11,6 +11,26 @@ window.SHELVES = [
 
 window.BOOKS = [
   {
+    id: "paradoxes", shelf: "books", kind: "Book",
+    title: "Paradoxes of Probability and Chance",
+    subtitle: "Book I. Mathematical analysis, solutions and computer simulation in Python",
+    authors: "Yuri Grant, PhD",
+    price: "",
+    amazon: "",   /* add the Amazon link here when it is ready */
+    direct: "",   /* add the Payhip link here when it is ready */
+    visualization: "yes",
+    pdf: "Paradoxes of Probability and Chance SAMPLE.pdf", pdfLabel: "Open the sample (PDF)",
+    cover: "paradoxes", preview: "paradoxes", pages: 20,
+    teaser: "Eighteen famous puzzles, solved on paper and tested in Python.",
+    summary: [
+      "Eighteen classic paradoxes and problems of probability, from Monty Hall and the Birthday Paradox to Sleeping Beauty, St. Petersburg and Hilbert’s Hotel. Each one is stated plainly, solved mathematically and, where it applies, tested with a Python simulation.",
+      "One idea runs through the book: a paradox usually means that a question which sounded complete was not. The sections also show where the same errors appear in real work, including machine learning, fraud detection, information security and lead generation."
+    ],
+    topics: ["Conditional probability and information", "Independence and random processes", "Infinite processes and expected value", "Losing games that win when combined", "Monte Carlo simulation in Python"],
+    audience: "Students, teachers, data scientists, analysts and anyone who enjoys a good puzzle. A first course in probability and basic Python are enough for most of it.",
+    facts: [["Length", "270 pages"], ["Date", "December 2026"], ["Language", "English"], ["Code", "Python programs throughout"]]
+  },
+  {
     id: "lead-generation", shelf: "books", kind: "Book",
     title: "The Technology of Online Lead Generation",
     subtitle: "Architecture, Data Processing, Fraud Detection, and Auction Optimization",
