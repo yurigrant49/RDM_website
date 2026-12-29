@@ -1,7 +1,8 @@
 /* Interactive companions. Each runs entirely in the browser.
    fraudData  : generate_fraud_dataset() from Appendix J.3
    network    : FraudModel and its training loop from Appendix G.5, with Shapley values from Chapter 31
-   pingTree   : buyer ordering, Chapters 14 and 15 */
+   pingTree   : buyer ordering, Chapters 14 and 15
+   bertrand, birthday, parrondo : Paradoxes, Sections 1.5, 2.3, 3.3 and 3.4 */
 (function () {
   const LEGIT = "#1a5f7a", FRAUD = "#c2571a", GRID = "#d5dfe0", INK = "#0c2a33", SOFT = "#526870";
   const main = document.getElementById("main"), b = findBook();
@@ -268,7 +269,223 @@ for epoch in range(100):
     ["K", ...B.flatMap((_, i) => ["b" + i, "p" + i])].forEach(i => $(i).addEventListener("input", run)); run();
   }
 
-  const MODS = { "lead-generation": [pingTree], "mathematical-theory": [fraudData, baseRate], "math-theory-short": [fraudData, baseRate], "ai-fraud-detection": [network] }[b.id] || [];
+  /* ---------- Paradoxes, Section 1.5: Bertrand ---------- */
+  const BERT = String.raw`import numpy as np
+import matplotlib.pyplot as plt
+
+# ----------------------------------------
+# Parameters
+# ----------------------------------------
+
+N = 1_000_000
+R = 1.0
+
+# Side of the inscribed equilateral triangle
+a = np.sqrt(3) * R
+
+np.random.seed(42)
+
+# ----------------------------------------
+# Method 1: Two random endpoints
+# ----------------------------------------
+
+theta = np.random.uniform(0, 2*np.pi, N)
+
+L1 = 2 * R * np.abs(np.sin(theta / 2))
+
+p1 = np.mean(L1 > a)
+
+# ----------------------------------------
+# Method 2: Random distance from center
+# ----------------------------------------
+
+d2 = np.random.uniform(0, R, N)
+
+L2 = 2 * np.sqrt(R**2 - d2**2)
+
+p2 = np.mean(L2 > a)
+
+# ----------------------------------------
+# Method 3: Random midpoint in disk
+# ----------------------------------------
+
+# Generate uniformly distributed points
+# inside a circular disk.
+
+u = np.random.uniform(0, 1, N)
+d3 = R * np.sqrt(u)
+
+L3 = 2 * np.sqrt(R**2 - d3**2)
+
+p3 = np.mean(L3 > a)
+
+# ----------------------------------------
+# Theoretical probabilities
+# ----------------------------------------
+
+theoretical = {
+    "Random endpoints": 1/3,
+    "Random distance": 1/2,
+    "Random midpoint": 1/4
+}
+
+simulated = {
+    "Random endpoints": p1,
+    "Random distance": p2,
+    "Random midpoint": p3
+}
+
+# ----------------------------------------
+# Display results
+# ----------------------------------------
+
+print("BERTRAND'S PARADOX")
+print("-" * 65)
+
+for method in theoretical:
+
+     print(f"\n{method}")
+     print(f"Theoretical probability: "
+           f"{theoretical[method]:.6f}")
+
+     print(f"Simulated probability:    "
+           f"{simulated[method]:.6f}")
+
+     print(f"Absolute error:          "
+           f"{abs(theoretical[method] - simulated[method]):.6f}")
+
+# ----------------------------------------
+# Visualization
+# ----------------------------------------
+
+methods = list(theoretical.keys())
+
+theory_values = [
+    theoretical[m] * 100 for m in methods
+]
+
+simulation_values = [
+    simulated[m] * 100 for m in methods
+]
+
+x = np.arange(len(methods))
+width = 0.35
+
+plt.figure(figsize=(10, 6))
+
+plt.bar(
+    x - width/2,
+    theory_values,
+    width,
+    label="Theoretical"
+)
+
+plt.bar(
+    x + width/2,
+    simulation_values,
+    width,
+    label="Monte Carlo"
+)
+
+plt.xticks(x, methods)
+
+plt.ylabel("Probability (%)")
+
+plt.title(
+    "Bertrand's Paradox: "
+    "Theoretical vs Simulated Probabilities"
+)
+
+plt.ylim(0, 60)
+
+plt.legend()
+plt.grid(axis="y", alpha=0.3)
+
+plt.tight_layout()
+plt.show()`;
+  function bertrand(host) {
+    const N3 = ["Random endpoints", "Random distance", "Random midpoint"], T3 = [1 / 3, 1 / 2, 1 / 4];
+    host.innerHTML = `<h2>Bertrand’s Paradox: three meanings of “a random chord”</h2>
+      <p>What is the probability that a random chord is longer than the side of the inscribed equilateral triangle? Each circle draws its chords in a different, equally reasonable way, and each gives a different answer.</p>
+      <div class="lab"><div class="panel">${slider("bn", "Chords per method, log₁₀", 1, 6, .25, 4)}<button type="button" id="bgo">Draw new chords</button></div>
+        <div><div class="key"><span><i style="background:${FRAUD}"></i>Longer than the side</span><span><i style="background:${LEGIT}"></i>Shorter</span></div>
+        <div class="charts" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${N3.map((n, i) => `<figure><figcaption>${n}</figcaption><div id="bc${i}"></div></figure>`).join("")}</div>
+        <div class="tw" id="bt" style="margin-top:18px"></div><p class="say">Up to 160 chords per circle are drawn. The table uses all of them.</p></div></div>
+      <div class="fm"><p>A chord at distance ${im("d")} from the center of a circle of radius ${im("R")} has length ${im("L=2\\sqrt{R^2-d^2}")}, and the side of the triangle is ${im("a=\\sqrt3\\,R")}. Therefore</p>
+        ${eq("L>a\\iff d<\\tfrac{R}{2}\\tag{1}")}
+        ${eq("P_1=\\frac{4\\pi/3-2\\pi/3}{2\\pi}=\\frac13,\\qquad P_2=\\frac{R/2}{R}=\\frac12,\\qquad P_3=\\frac{\\pi(R/2)^2}{\\pi R^2}=\\frac14\\tag{2}")}</div>
+      ${code("Show the Python listing from Section 1.5.7", BERT)}`;
+    let seed = 42;
+    const run = () => {
+      const n = Math.round(10 ** +$("bn").value), r = rng(seed); $("bnV").textContent = n.toLocaleString("en-US");
+      const est = T3.map((_, m) => {
+        let hit = 0, s = "";
+        for (let i = 0; i < n; i++) {
+          const u = r(), d = m === 0 ? Math.abs(Math.cos(Math.PI * u)) : m === 1 ? u : Math.sqrt(u), long = d < .5; if (long) hit++;
+          if (i < 160) { const t = 2 * Math.PI * r(), h = Math.sqrt(1 - d * d), c = Math.cos(t), q = Math.sin(t), X = v => (110 + 100 * v).toFixed(1); s += `<line x1="${X(d * c - h * q)}" y1="${X(d * q + h * c)}" x2="${X(d * c + h * q)}" y2="${X(d * q - h * c)}" stroke="${long ? FRAUD : LEGIT}" stroke-opacity=".6"/>`; }
+        }
+        $("bc" + m).innerHTML = `<svg viewBox="0 0 220 220" role="img" aria-label="Chords drawn by the method: ${N3[m]}">${s}<circle cx="110" cy="110" r="100" fill="none" stroke="${INK}" stroke-width="2"/><path d="M110,10L196.6,160L23.4,160Z" fill="none" stroke="${INK}" stroke-width="2.5"/></svg>`;
+        return hit / n;
+      });
+      $("bt").innerHTML = `<table><tr><th>Method</th><th>Theoretical</th><th>Simulated</th><th>Absolute error</th></tr>${N3.map((k, i) => `<tr><td>${k}</td><td>${T3[i].toFixed(6)}</td><td>${est[i].toFixed(6)}</td><td>${Math.abs(est[i] - T3[i]).toFixed(6)}</td></tr>`).join("")}</table>`;
+    };
+    $("bn").addEventListener("input", run); $("bgo").onclick = () => { seed = seed * 31 + 11 | 0; run(); }; run();
+  }
+
+  /* ---------- Paradoxes, Section 2.3: Birthday ---------- */
+  function birthday(host) {
+    host.innerHTML = `<h2>The Birthday Paradox: 23 people are enough</h2>
+      <p>Choose a group size and see how likely it is that two people share a birthday. The page also fills 10,000 groups with random birthdays and counts the matches.</p>
+      <div class="lab"><div class="panel">${slider("gn", "People in the group", 2, 80, 1, 23)}<button type="button" id="ggo">Simulate again</button></div>
+        <div><figure style="max-width:560px"><figcaption>Probability of at least one shared birthday</figcaption><div id="gc"></div></figure><div class="stats" id="gs"></div></div></div>
+      <div class="fm"><p>For ${im("n")} people and ${im("D=365")} equally likely, independent birthdays, with ${im("A")} the event that at least two people share one,</p>
+        ${eq("P(A)=1-\\prod_{k=0}^{n-1}\\left(1-\\frac{k}{365}\\right),\\qquad n\\le 365\\tag{3}")}
+        ${eq("C_n^2=\\frac{n(n-1)}{2}\\tag{4}")}
+        <p>The number of pairs in (4) grows much faster than the group, which is why matches become likely so soon.</p></div>`;
+    let seed = 5; const P = n => { let q = 1; for (let k = 0; k < n; k++) q *= 1 - k / 365; return 1 - q; };
+    const run = () => {
+      const n = +$("gn").value, v = P(n), r = rng(seed); $("gnV").textContent = n; let hit = 0;
+      for (let t = 0; t < 10000; t++) { const S = new Set(); for (let i = 0; i < n; i++) { const d = Math.floor(r() * 365); if (S.has(d)) { hit++; break; } S.add(d); } }
+      const p = plot([0, 80], [0, 1], { xl: "People in the group", fy: x => pct(x, 0) }), left = n > 55;
+      $("gc").innerHTML = p.svg(line(Array.from({ length: 80 }, (_, i) => [i + 1, P(i + 1)]), p, FRAUD, 2.5) + `<line x1="${p.x(0)}" x2="${p.x(80)}" y1="${p.y(.5)}" y2="${p.y(.5)}" stroke="${SOFT}" stroke-dasharray="4 4"/><circle cx="${p.x(n)}" cy="${p.y(v)}" r="5" fill="${INK}"/><text x="${p.x(n) + (left ? -8 : 10)}" y="${p.y(v) + 18}" text-anchor="${left ? "end" : "start"}" fill="${INK}" font-weight="600">${n} people: ${pct(v, 2)}</text>`, "Probability of a shared birthday by group size");
+      $("gs").innerHTML = [["Exact probability", pct(v, 2)], ["Simulated, 10,000 groups", pct(hit / 1e4, 2)], ["Pairs of people", (n * (n - 1) / 2).toLocaleString("en-US")]].map(([k, x]) => `<div><b>${x}</b>${k}</div>`).join("");
+    };
+    $("gn").addEventListener("input", run); $("ggo").onclick = () => { seed = seed * 31 + 11 | 0; run(); }; run();
+  }
+
+  /* ---------- Paradoxes, Sections 3.3 and 3.4: Parrondo ---------- */
+  function parrondo(host) {
+    const pA = .495, p1 = .095, p2 = .745, GREY = "#7b8c92";
+    host.innerHTML = `<h2>Parrondo’s Paradox: two losing games that win together</h2>
+      <p>Game A is a slightly unfair coin. Game B uses a bad coin when your capital is a multiple of 3 and a good coin otherwise. Each loses money when played alone. Before every round, choose A at random with the probability you set, and B otherwise.</p>
+      <div class="lab"><div class="panel">${slider("al", "Probability of choosing A", 0, 1, .01, .5)}<button type="button" id="pgo">Play 10,000 rounds</button></div>
+        <div><div class="key"><span><i style="background:${LEGIT}"></i>Only A</span><span><i style="background:${GREY}"></i>Only B</span><span><i style="background:${FRAUD}"></i>Your mixture</span></div>
+        <div class="charts"><figure><figcaption>Capital in one run</figcaption><div id="pc"></div></figure><figure><figcaption>Expected gain per round</figcaption><div id="pg"></div></figure></div><div class="stats" id="ps"></div></div></div>
+      <div class="fm"><p>Let ${im("S_i")} be the state in which the capital equals ${im("i")} modulo 3, let ${im("\\alpha")} be the probability of choosing A, and take ${im("p_A=0.495,\\;p_1=0.095,\\;p_2=0.745")}. The probability of winning in each state is</p>
+        ${eq("w_0=\\alpha p_A+(1-\\alpha)p_1,\\qquad w_1=w_2=\\alpha p_A+(1-\\alpha)p_2\\tag{5}")}
+        ${eq("P_\\alpha=\\begin{pmatrix}0&w_0&1-w_0\\\\1-w_1&0&w_1\\\\w_2&1-w_2&0\\end{pmatrix},\\qquad \\pi P_\\alpha=\\pi,\\quad \\sum_{i=0}^{2}\\pi_i=1\\tag{6}")}
+        ${eq("G(\\alpha)=\\sum_{i=0}^{2}\\pi_i\\,(2w_i-1)\\tag{7}")}
+        <p>${im("G(1)=-0.0100")} and ${im("G(0)\\approx-0.0087")}, yet ${im("G(0.5)\\approx+0.0157")}. The maximum, ${im("G(\\alpha^{*})\\approx0.0166")}, is reached near ${im("\\alpha^{*}\\approx0.408")}.</p></div>`;
+    const G = a => { const w = [a * pA + (1 - a) * p1, a * pA + (1 - a) * p2], u = w[0], v = w[1];
+      /* Stationary distribution of (6), solved by hand from the balance equations. */
+      const s = [1 - v + v * v, 1 - v + u * v, 1 - u + u * v], t = s[0] + s[1] + s[2]; return (s[0] * (2 * u - 1) + (s[1] + s[2]) * (2 * v - 1)) / t; };
+    host.G = G;
+    let seed = 3;
+    const run = () => {
+      const a = +$("al").value, r = rng(seed); $("alV").textContent = a.toFixed(2);
+      const paths = [1, 0, a].map(q => { let c = 0; const P = [[0, 0]]; for (let i = 1; i <= 10000; i++) { const w = r() < q ? pA : ((c % 3) + 3) % 3 === 0 ? p1 : p2; c += r() < w ? 1 : -1; if (i % 50 === 0) P.push([i, c]); } return P; });
+      const ys = paths.flat().map(z => z[1]), st = Math.max(50, 50 * Math.ceil((Math.max(...ys) - Math.min(...ys)) / 200)), lo = st * Math.floor(Math.min(...ys) / st), ny = Math.max(1, Math.ceil((Math.max(...ys) - lo) / st));
+      const p = plot([0, 10000], [lo, lo + ny * st], { xl: "Rounds, thousands", ny, h: 280, fx: v => v / 1000 });
+      $("pc").innerHTML = p.svg(`<line x1="${p.x(0)}" x2="${p.x(10000)}" y1="${p.y(0)}" y2="${p.y(0)}" stroke="${SOFT}"/>` + line(paths[0], p, LEGIT, 1.6) + line(paths[1], p, GREY, 1.6) + line(paths[2], p, FRAUD, 2.4), "Capital over 10,000 rounds for three strategies");
+      const g = plot([0, 1], [-.01, .02], { xl: "Probability of choosing A", ny: 3, h: 280, l: 50, fy: v => v.toFixed(2) }), v = G(a);
+      $("pg").innerHTML = g.svg(`<line x1="${g.x(0)}" x2="${g.x(1)}" y1="${g.y(0)}" y2="${g.y(0)}" stroke="${SOFT}" stroke-dasharray="4 4"/>` + line(Array.from({ length: 101 }, (_, i) => [i / 100, G(i / 100)]), g, FRAUD, 2.5) + `<circle cx="${g.x(a)}" cy="${g.y(v)}" r="5" fill="${INK}"/><text x="${g.x(a)}" y="${g.y(v) - 12}" text-anchor="${a < .2 ? "start" : a > .8 ? "end" : "middle"}" fill="${INK}" font-weight="600">${(v < 0 ? "−" : "+") + Math.abs(v).toFixed(4)}</text>`, "Expected gain by probability of choosing game A");
+      const sg = x => (x < 0 ? "−" : "+") + Math.abs(x).toFixed(0);
+      $("ps").innerHTML = [["Only A, final capital", sg(paths[0].at(-1)[1])], ["Only B, final capital", sg(paths[1].at(-1)[1])], ["Your mixture, final capital", sg(paths[2].at(-1)[1])], ["Your mixture, expected", sg(1e4 * v)]].map(([k, x]) => `<div><b>${x}</b>${k}</div>`).join("");
+    };
+    $("al").addEventListener("input", run); $("pgo").onclick = () => { seed = seed * 31 + 11 | 0; run(); }; run();
+  }
+
+  const MODS = { "paradoxes": [bertrand, birthday, parrondo], "lead-generation": [pingTree], "mathematical-theory": [fraudData, baseRate], "math-theory-short": [fraudData, baseRate], "ai-fraud-detection": [network] }[b.id] || [];
   main.innerHTML = `<p class="crumb"><a href="book_sale.html">Publications</a> / <a href="book.html?id=${b.id}">${esc(b.title)}</a> / Visualization</p>
     <div class="vhead"><a href="book.html?id=${b.id}"><img src="store/covers/${b.cover}.webp" alt="Cover of ${esc(b.title)}"></a><div><h1>Visualization</h1><p class="sub">${esc(b.title)}</p></div></div>`;
   MODS.forEach(f => { const s = document.createElement("section"); s.className = "mod"; main.appendChild(s); f(s); });

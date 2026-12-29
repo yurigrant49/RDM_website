@@ -5,7 +5,7 @@
     return;
   }
   document.title = b.title + " · Robust Data Modeling";
-  const pdf = encodeURIComponent(b.pdf), forSale = b.amazon || b.direct;
+  const pdf = encodeURIComponent(b.pdf), forSale = b.amazon || b.direct, isBook = b.shelf === "books";
   const viz = b.visualization
     ? `<a class="btn viz" href="visualization.html?id=${b.id}">Visualization</a>`
     : `<span class="btn off" role="link" aria-disabled="true" title="This title contains no program code">Visualization</span>`;
@@ -15,10 +15,12 @@
                   : `<span class="btn off" role="link" aria-disabled="true">Buy on Amazon</span>`}
        ${b.direct ? `<a class="btn us payhip-buy-button" data-theme="none" data-product="${b.direct.split("/").pop()}" href="${b.direct}">Buy on Us</a>` : ""}
        ${viz}<p>${b.amazon ? "" : "This edition is sold only here. "}Buy on Us opens our secure Payhip checkout.${b.visualization ? " Visualization runs the book’s methods in your browser." : ""}</p>`
+    : isBook
+    ? `<h2>Not on sale yet</h2>${viz}<a class="btn viz" href="#look">Read the sample</a><p>Purchase links will appear here when the book goes on sale.</p>`
     : `<h2>Free to read</h2><a class="btn us" href="${pdf}" target="_blank" rel="noopener">Read the full text (PDF)</a>${viz}
        <p>Visualization is available for titles that contain program code.</p>`;
   const pages = Array.from({ length: b.pages }, (_, i) =>
-    `<img src="store/preview/${b.preview}/${pad2(i + 1)}.webp" width="1000" height="${b.shelf === "books" && i === 0 && b.preview !== "lead-generation" ? 1500 : 1294}" loading="${i < 2 ? "eager" : "lazy"}" alt="Sample page ${i + 1} of ${b.pages}">`).join("");
+    `<img src="store/preview/${b.preview}/${pad2(i + 1)}.webp" width="1000" height="${b.shelf === "books" && i === 0 && !["lead-generation", "paradoxes"].includes(b.preview) ? 1500 : 1294}" loading="${i < 2 ? "eager" : "lazy"}" alt="Sample page ${i + 1} of ${b.pages}">`).join("");
 
   main.innerHTML = `
     <p class="crumb"><a href="book_sale.html">Publications</a> / ${esc(b.kind)}</p>
@@ -35,7 +37,7 @@
       <aside class="buy" aria-label="Purchase options">${buy}</aside>
     </div>
     <section class="look" id="look"><h2>Look inside</h2>
-      <p>${forSale ? "Selected pages from the book." : "Pages from the text."} Scroll the pages or drag the slider. <a href="${pdf}" target="_blank" rel="noopener">${forSale ? "Open the longer sample (PDF)" : "Open the full text (PDF)"}</a></p>
+      <p>${isBook ? "Selected pages from the book." : "Pages from the text."} Scroll the pages or drag the slider. <a href="${pdf}" target="_blank" rel="noopener">${b.pdfLabel ? esc(b.pdfLabel) : isBook ? "Open the longer sample (PDF)" : "Open the full text (PDF)"}</a></p>
       <div class="reader"><div class="pages" tabindex="0" role="region" aria-label="Sample pages">${pages}</div>
         <div class="ctl"><button type="button" id="prev">Previous</button>
           <input type="range" id="slide" min="1" max="${b.pages}" step="0.01" value="1" aria-label="Sample page">
