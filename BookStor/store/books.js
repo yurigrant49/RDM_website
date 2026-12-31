@@ -16,7 +16,7 @@ window.BOOKS = [
     subtitle: "Book I. Mathematical analysis, solutions and computer simulation in Python",
     authors: "Yuri Grant, PhD",
     price: "",
-    amazon: "",   /* add the Amazon link here when it is ready */
+    amazon: "https://a.co/d/0j22Fl6y",
     direct: "",   /* add the Payhip link here when it is ready */
     visualization: "yes",
     pdf: "Paradoxes of Probability and Chance SAMPLE.pdf", pdfLabel: "Open the sample (PDF)",

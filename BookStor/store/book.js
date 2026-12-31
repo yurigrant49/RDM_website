@@ -14,7 +14,7 @@
        ${b.amazon ? `<a class="btn amz" href="${b.amazon}" target="_blank" rel="noopener">Buy on Amazon</a>`
                   : `<span class="btn off" role="link" aria-disabled="true">Buy on Amazon</span>`}
        ${b.direct ? `<a class="btn us payhip-buy-button" data-theme="none" data-product="${b.direct.split("/").pop()}" href="${b.direct}">Buy on Us</a>` : ""}
-       ${viz}<p>${b.amazon ? "" : "This edition is sold only here. "}Buy on Us opens our secure Payhip checkout.${b.visualization ? " Visualization runs the book’s methods in your browser." : ""}</p>`
+       ${viz}<p>${b.amazon ? "" : "This edition is sold only here. "}${b.direct ? "Buy on Us opens our secure Payhip checkout." : ""}${b.visualization ? " Visualization runs the book’s methods in your browser." : ""}</p>`
     : isBook
     ? `<h2>Not on sale yet</h2>${viz}<a class="btn viz" href="#look">Read the sample</a><p>Purchase links will appear here when the book goes on sale.</p>`
     : `<h2>Free to read</h2><a class="btn us" href="${pdf}" target="_blank" rel="noopener">Read the full text (PDF)</a>${viz}
