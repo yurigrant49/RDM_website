@@ -31,6 +31,26 @@ window.BOOKS = [
     facts: [["Length", "270 pages"], ["Date", "December 2026"], ["Language", "English"], ["Code", "Python programs throughout"]]
   },
   {
+    id: "paradoxes-ru", shelf: "books", kind: "Russian edition", lang: "ru",
+    title: "Парадоксы вероятности и случайности",
+    subtitle: "Книга I. Математический анализ, решения и компьютерное моделирование на Python",
+    authors: "Юрий Грант, PhD",
+    price: "",
+    amazon: "",   /* add the Amazon link here when it is ready */
+    direct: "",   /* add the Payhip link here when it is ready */
+    visualization: "yes",
+    pdf: "Paradoxes of Probability and Chance RUSSIAN SAMPLE.pdf", pdfLabel: "Open the sample (PDF)",
+    cover: "paradoxes-ru", preview: "paradoxes-ru", pages: 20,
+    teaser: "Восемнадцать знаменитых задач: решение на бумаге и проверка на Python.",
+    summary: [
+      "Восемнадцать классических парадоксов и задач теории вероятностей: от Монти Холла и дней рождения до Спящей красавицы, Санкт-Петербургского парадокса и отеля Гильберта. Каждая задача ясно сформулирована, решена математически и там, где это уместно, проверена программой на Python.",
+      "Через книгу проходит одна мысль: парадокс обычно означает, что вопрос, казавшийся полным, полным не был. В разделах показано и то, где те же ошибки возникают в реальной работе: в машинном обучении, выявлении мошенничества, информационной безопасности и лидогенерации."
+    ],
+    topics: ["Условная вероятность и информация", "Независимость и случайные процессы", "Бесконечные процессы и математическое ожидание", "Проигрышные игры, которые вместе дают выигрыш", "Моделирование методом Монте-Карло на Python"],
+    audience: "Студенты, преподаватели, специалисты по данным, аналитики и все, кому нравятся хорошие головоломки. Для большей части книги достаточно начального курса теории вероятностей и базового знания Python.",
+    facts: [["Length", "279 pages"], ["Date", "December 2026"], ["Language", "Russian"], ["English edition", "Paradoxes of Probability and Chance"], ["Code", "Python programs throughout"]]
+  },
+  {
     id: "lead-generation", shelf: "books", kind: "Book",
     title: "The Technology of Online Lead Generation",
     subtitle: "Architecture, Data Processing, Fraud Detection, and Auction Optimization",

@@ -6,8 +6,8 @@ window.shelfHTML = function (s, items) {
     <ul class="row">${items.map(b => {
       const has = [b.amazon && "Amazon", b.direct && "Direct purchase", b.visualization && "Visualization"].filter(Boolean);
       return `<li><a class="item" href="book.html?id=${b.id}">
-        <div class="tile"><img src="store/covers/${b.cover}.webp" alt="Cover of ${esc(b.title)}">${b.kind === "Short edition" ? `<span class="ribbon">Short edition</span>` : ""}</div>
-        <h3>${esc(b.title)}</h3>
+        <div class="tile"><img src="store/covers/${b.cover}.webp" alt="Cover of ${esc(b.title)}">${/ edition$/.test(b.kind) ? `<span class="ribbon">${esc(b.kind)}</span>` : ""}</div>
+        <h3${b.lang ? ` lang="${b.lang}"` : ""}>${esc(b.title)}</h3>
         ${b.authors ? `<p class="by">${esc(b.authors)}</p>` : ""}
         ${b.price ? `<p class="price">${esc(b.price)}</p>` : ""}
         <p class="tease">${esc(b.teaser)}</p>

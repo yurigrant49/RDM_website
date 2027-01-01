@@ -485,7 +485,7 @@ plt.show()`;
     $("al").addEventListener("input", run); $("pgo").onclick = () => { seed = seed * 31 + 11 | 0; run(); }; run();
   }
 
-  const MODS = { "paradoxes": [bertrand, birthday, parrondo], "lead-generation": [pingTree], "mathematical-theory": [fraudData, baseRate], "math-theory-short": [fraudData, baseRate], "ai-fraud-detection": [network] }[b.id] || [];
+  const MODS = { "paradoxes": [bertrand, birthday, parrondo], "paradoxes-ru": [bertrand, birthday, parrondo], "lead-generation": [pingTree], "mathematical-theory": [fraudData, baseRate], "math-theory-short": [fraudData, baseRate], "ai-fraud-detection": [network] }[b.id] || [];
   main.innerHTML = `<p class="crumb"><a href="book_sale.html">Publications</a> / <a href="book.html?id=${b.id}">${esc(b.title)}</a> / Visualization</p>
     <div class="vhead"><a href="book.html?id=${b.id}"><img src="store/covers/${b.cover}.webp" alt="Cover of ${esc(b.title)}"></a><div><h1>Visualization</h1><p class="sub">${esc(b.title)}</p></div></div>`;
   MODS.forEach(f => { const s = document.createElement("section"); s.className = "mod"; main.appendChild(s); f(s); });

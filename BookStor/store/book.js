@@ -20,14 +20,14 @@
     : `<h2>Free to read</h2><a class="btn us" href="${pdf}" target="_blank" rel="noopener">Read the full text (PDF)</a>${viz}
        <p>Visualization is available for titles that contain program code.</p>`;
   const pages = Array.from({ length: b.pages }, (_, i) =>
-    `<img src="store/preview/${b.preview}/${pad2(i + 1)}.webp" width="1000" height="${b.shelf === "books" && i === 0 && !["lead-generation", "paradoxes"].includes(b.preview) ? 1500 : 1294}" loading="${i < 2 ? "eager" : "lazy"}" alt="Sample page ${i + 1} of ${b.pages}">`).join("");
+    `<img src="store/preview/${b.preview}/${pad2(i + 1)}.webp" width="1000" height="${b.shelf === "books" && i === 0 && !["lead-generation", "paradoxes", "paradoxes-ru"].includes(b.preview) ? 1500 : 1294}" loading="${i < 2 ? "eager" : "lazy"}" alt="Sample page ${i + 1} of ${b.pages}">`).join("");
 
   main.innerHTML = `
     <p class="crumb"><a href="book_sale.html">Publications</a> / ${esc(b.kind)}</p>
     <div class="detail">
       <div class="bigcover"><img src="store/covers/${b.cover}.webp" alt="Cover of ${esc(b.title)}"><a href="#look">Look inside</a></div>
       <div class="info">
-        <div class="ttl"><h1>${esc(b.title)}</h1><p class="sub">${esc(b.subtitle)}</p>
+        <div class="ttl"${b.lang ? ` lang="${b.lang}"` : ""}><h1>${esc(b.title)}</h1><p class="sub">${esc(b.subtitle)}</p>
         ${b.authors ? `<p class="by2">By ${esc(b.authors)}</p>` : ""}</div>
         <div class="about"><h2>Summary</h2>${b.summary.map(p => `<p>${esc(p)}</p>`).join("")}
           <h2>What it covers</h2><ul>${b.topics.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
